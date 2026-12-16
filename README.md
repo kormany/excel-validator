@@ -66,11 +66,17 @@ Choose the corresponding template, upload a sample and open its data to inspect 
 ## Project structure
 
 ```text
-app/          OData service definition and SAPUI5 web application
-db/           CDS data model and initial CSV data
-srv/          Excel upload and validation service
-samples/      Example Excel files
+app/                        OData service definition and SAPUI5 web application
+db/                         CDS data model and initial CSV data
+srv/
+  excel-service.js          CAP upload handler and database operations
+  lib/
+    excelParser.js          Workbook reading and row conversion
+    datasetValidator.js     Template-based dataset validation
+samples/                    Example Excel files
 ```
+
+The upload handler reads the selected template, parses the first worksheet, validates the rows and stores the upload and its validation errors in the request transaction. The validator operates on plain JavaScript data without accessing CAP or the database.
 
 ## Current limitations
 
