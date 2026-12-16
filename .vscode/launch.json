@@ -9,8 +9,7 @@
       "runtimeExecutable": "cds",
       "args": [
         "serve",
-        "--with-mocks",
-        "--in-memory?"
+        "--with-mocks"
       ],
       "skipFiles": [
         "<node_internals>/**"

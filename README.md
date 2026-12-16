@@ -8,34 +8,50 @@ A template-based Excel validation web application built with SAP CAP and SAPUI5.
 - Upload `.xlsx` files and validate their first worksheet against a selected template.
 - Check required values, numeric values and regular expressions.
 - View uploaded data with cell-level validation errors and unexpected column headers highlighted.
-- Store and delete uploaded files within the current application session.
+- Persist templates, uploaded files and validation results in a local SQLite database.
 
 ## Technology stack
 
 - Node.js and SAP Cloud Application Programming Model (CAP)
 - CDS and OData V4
 - SAPUI5 (Horizon theme)
-- SQLite (in-memory)
+- SQLite
 - SheetJS (`xlsx`)
 
 ## Run locally
 
-Requirements: Node.js 24 LTS (the locked CAP version requires Node.js >= 22.12), npm and internet access to install dependencies and load SAPUI5 from its public CDN. No SAP BTP Trial account, Business Application Studio or separate database server is required.
+Requirements: Node.js 24 LTS (at least Node.js 22.12 for the locked CAP version), npm and internet access to install dependencies and load SAPUI5 from its public CDN. No SAP BTP Trial account, Business Application Studio or separate database server is required.
+
+### First-time setup
 
 From the directory containing `package.json`:
 
 ```sh
 npm ci
+npm install -g @sap/cds-dk@10
+npm run db:deploy
 npm start
 ```
 
+The CAP development kit provides the `cds` command used to initialize the database. The deployment creates `excel-validator.sqlite` in the project root and loads the initial templates and their fields from `db/data/`.
+
 Open <http://localhost:4004/webapp/index.html> in your browser. The CAP index is available at <http://localhost:4004/> and the templates endpoint at <http://localhost:4004/odata/v4/excel/Templates>.
 
-Stop the server with `Ctrl+C`. For another port, for example, use `npm start -- --port 4005` and open the corresponding URL.
+### Subsequent runs
 
-For automatic server restarts during development, optionally install the CAP development kit (`npm install -g @sap/cds-dk@10`) and run `cds watch` from the project directory.
+```sh
+npm start
+```
 
-The SQLite database is in memory. The initial templates are loaded from `db/data/`, and changes and uploads are lost when the server stops.
+Stop the server with `Ctrl+C`. For automatic server restarts during development, use `cds watch`. To use another port, run `npm start -- --port 4005` and open the corresponding URL.
+
+### Database
+
+Templates, uploads and validation results are stored in `excel-validator.sqlite` and survive normal application restarts. The database and its SQLite sidecar files are excluded from Git.
+
+Run `npm run db:deploy` only for initial setup or when explicitly deploying a changed data model. CAP's development deployment may recreate tables and reload seed data. Stop the server and back up the database before redeploying if you need to preserve existing records. Do not run deployment as part of normal application startup.
+
+To reset the local database, stop the server, back up any data you want to keep, remove the database and any remaining SQLite sidecar files, then run `npm run db:deploy` again. This removes locally created templates, uploads and validation results.
 
 ## Sample files
 
@@ -58,9 +74,4 @@ samples/      Example Excel files
 
 ## Current limitations
 
-This version preserves the original university implementation. Date and Boolean validation are incomplete, and large spreadsheets may not be handled efficiently. Data is not persisted between restarts. The original dependencies, including the legacy `xlsx` package, have been retained for reproducibility; review and update them before processing untrusted files. This is a local development/demo application, not a production-ready public service.
-
-## Authors
-
-- Kormány István
-- Spengler Kíra Zoé
+Date and Boolean validation are incomplete, and large spreadsheets may not be handled efficiently. This is a local development/demo application, not a production-ready public service.

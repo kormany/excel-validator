@@ -10,14 +10,15 @@
     "@cap-js/sqlite": "^3.1.2"
   },
   "scripts": {
-    "start": "cds-serve"
+    "start": "cds-serve",
+    "db:deploy": "cds deploy"
   },
   "cds": {
     "requires": {
       "db": {
         "kind": "sqlite",
         "credentials": {
-          "url": ":memory:"
+          "url": "excel-validator.sqlite"
         }
       }
     }
