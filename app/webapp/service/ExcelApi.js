@@ -11,11 +11,18 @@ sap.ui.define([], function () {
         }
 
         const response = await fetch(url, options);
-        if (!response.ok) {
-            throw new Error(`${method} request failed (${response.status}).`);
-        }
-
         const body = await response.text();
+        if (!response.ok) {
+            const error = new Error(`${method} request failed (${response.status}).`);
+            if ([400, 405, 413, 422, 503].includes(response.status)) {
+                try {
+                    const message = JSON.parse(body)?.error?.message;
+                    if (typeof message === "string") error.userMessage = message;
+                } catch { /* The server may return a non-JSON error response. */ }
+                if (response.status === 413 && !error.userMessage) error.userMessage = "The upload is too large.";
+            }
+            throw error;
+        }
         return body ? JSON.parse(body) : null;
     }
 

@@ -46,6 +46,7 @@ sap.ui.define([
 
         onAddField() {
             const fields = this.model.getProperty("/fields");
+            if (fields.length >= 100) return MessageToast.show("A template can contain at most 100 fields.");
             this.model.setSizeLimit(Math.max(100, fields.length + 1));
             this.model.setProperty("/fields", [...fields, TemplateDraft.createField()]);
         }
@@ -76,7 +77,7 @@ sap.ui.define([
                 saved = await ExcelApi.saveTemplate(draft.ID, TemplateDraft.toPayload(draft));
             } catch (error) {
                 console.error("Template save failed:", error);
-                MessageToast.show("Error saving template.");
+                MessageToast.show(error.userMessage || "Error saving template.");
                 return;
             } finally {
                 this.dialog.setBusy(false);

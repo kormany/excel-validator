@@ -1,74 +1,64 @@
 import cds from '@sap/cds';
-import { readSpreadsheet } from './lib/excelParser.js';
-import { validateDataset } from './lib/datasetValidator.js';
+import { processUpload } from './lib/uploadProcessor.js';
+import { validateTemplate } from './lib/templateValidator.js';
+import { InputError } from './lib/InputError.js';
+import { limits } from './lib/validationLimits.js';
 
 const { SELECT, INSERT } = cds.ql;
 
 export default cds.service.impl(function () {
+    this.before(['CREATE', 'UPDATE'], 'Templates', validateTemplateRequest);
+    this.before(['CREATE', 'UPDATE', 'DELETE'], 'TemplateFields', req =>
+        req.reject(405, 'Modify template fields through their parent template.'));
     this.on('CREATE', 'Uploads', createUpload);
 });
 
+function validateTemplateRequest(req) {
+    try {
+        validateTemplate(req.data, req.event === 'CREATE');
+    } catch (error) {
+        if (error instanceof InputError) return req.reject(error.status, error.message);
+        throw error;
+    }
+}
+
 async function createUpload(req) {
     const tx = cds.transaction(req);
+    const { template_ID, fileName, content } = req.data;
+    if (typeof fileName !== 'string' || fileName.length > 255 || !fileName.toLowerCase().endsWith('.xlsx')) {
+        return req.reject(400, 'Only .xlsx files with valid file names can be uploaded.');
+    }
+    if (!template_ID) return req.reject(400, 'No template selected.');
+    if (!content) return req.reject(400, 'Uploaded file is empty.');
 
+    const templateFields = await tx.run(
+        SELECT.from('excel.validator.TemplateFields').where({ template_ID }).orderBy('position')
+    );
+    if (!templateFields.length) return req.reject(400, 'Selected template does not exist or contains no fields.');
+
+    let result;
     try {
-        const { template_ID, fileName, content } = req.data;
-
-        if (!fileName || !fileName.toLowerCase().endsWith('.xlsx')) {
-            return req.reject(400, 'Only .xlsx files can be uploaded.');
-        }
-
-        if (!template_ID) {
-            return req.reject(400, 'No template selected.');
-        }
-
-        if (!content) {
-            return req.reject(400, 'Uploaded file is empty.');
-        }
-
-        const templateFields = await tx.run(
-            SELECT.from('excel.validator.TemplateFields')
-                .where({ template_ID })
-                .orderBy('position')
-        );
-
-        if (templateFields.length === 0) {
-            return req.reject(400, 'Selected template contains no fields.');
-        }
-
-        const { buffer, headers, rows } = await readSpreadsheet(content);
-        const validationErrors = validateDataset(rows, headers, templateFields);
-
-        const upload = {
-            ID: cds.utils.uuid(),
-            template_ID,
-            fileName,
-            rowsJson: JSON.stringify(rows),
-            status: validationErrors.length > 0 ? 'HAS_ERRORS' : 'VALID'
-        };
-
-        await tx.run(
-            INSERT.into('excel.validator.Uploads').entries({
-                ...upload,
-                content: buffer
-            })
-        );
-
-        if (validationErrors.length > 0) {
-            const errorEntries = validationErrors.map(error => ({
-                ID: cds.utils.uuid(),
-                upload_ID: upload.ID,
-                ...error
-            }));
-
-            await tx.run(
-                INSERT.into('excel.validator.ValidationErrors').entries(errorEntries)
-            );
-        }
-
-        return upload;
+        result = await processUpload(content, templateFields);
     } catch (error) {
-        console.error('Excel processing error:', error);
-        return req.reject(500, `Error processing file: ${error.message}`);
+        if (error instanceof InputError) return req.reject(error.status, error.message);
+        throw error;
+    }
+
+    const upload = {
+        ID: cds.utils.uuid(), template_ID, fileName, rowsJson: result.rowsJson,
+        status: result.errors.length ? 'HAS_ERRORS' : 'VALID'
+    };
+    await tx.run(INSERT.into('excel.validator.Uploads').entries({ ...upload, content: result.buffer }));
+    await saveErrors(tx, upload.ID, result.errors);
+    // Do not echo the full dataset in the upload response.
+    return { ID: upload.ID, template_ID, fileName, status: upload.status };
+}
+
+async function saveErrors(tx, uploadId, errors) {
+    for (let start = 0; start < errors.length; start += limits.insertBatchSize) {
+        const entries = errors.slice(start, start + limits.insertBatchSize).map(error => ({
+            ID: cds.utils.uuid(), upload_ID: uploadId, ...error
+        }));
+        await tx.run(INSERT.into('excel.validator.ValidationErrors').entries(entries));
     }
 }

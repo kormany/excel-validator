@@ -44,17 +44,23 @@ sap.ui.define([
             this.rows = rows;
             this.columns = rows.length ? Object.keys(rows[0]) : [];
             this.errors = indexErrors(errors);
+            const headerErrors = this.errors.cells.get(0);
+            for (const name of headerErrors?.keys() || []) {
+                if (!this.columns.includes(name)) this.columns.push(name);
+            }
             for (const name of this.columns) {
                 const header = new Label();
                 header.setText(name);
                 if (this.errors.columns.has(name)) header.addStyleClass("validationError");
+                const messages = headerErrors?.get(name);
+                if (messages?.length) header.setTooltip(messages.join("\n"));
                 this.table.addColumn(new Column({ header }));
             }
             this.showPage(0);
         }
 
         showPage(page) {
-            if (!this.columns.length) return;
+            if (!this.columns.length || !this.rows.length) return;
             const lastPage = Math.ceil(this.rows.length / pageSize) - 1;
             this.page = Math.max(0, Math.min(page, lastPage));
             const start = this.page * pageSize;
@@ -66,10 +72,12 @@ sap.ui.define([
                 const rowErrors = this.errors.cells.get(index + 1);
                 const cells = this.columns.map(name => {
                     const cell = new Text();
-                    cell.setText(String(row[name] ?? ""));
-                    const messages = rowErrors?.get(name);
-                    if (messages?.length) {
-                        cell.setTooltip(messages.join("\n"));
+                    const present = Object.prototype.hasOwnProperty.call(row, name);
+                    cell.setText(present ? String(row[name] ?? "") : "");
+                    const messages = rowErrors?.get(name) || [];
+                    const columnMessages = present ? this.errors.cells.get(0)?.get(name) || [] : [];
+                    if (messages.length || columnMessages.length) {
+                        cell.setTooltip([...messages, ...columnMessages].join("\n"));
                         cell.addStyleClass("validationError");
                     }
                     return cell;

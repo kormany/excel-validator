@@ -197,3 +197,38 @@ test('controller preserves selected template and clears stale uploads when none 
     assert.equal(controller._model.data.uploads.length, 0);
     assert.deepEqual(requested, ['two', 'one']);
 });
+
+test('header-only errors mark unexpected columns and display absent template headers', () => {
+    const table = new Table();
+    const result = new ValidationTable(table);
+    result.show([{ A: 'valid', Extra: 'x' }, { A: 'valid', Extra: 'y' }], [
+        { rowNumber: 0, columnName: 'Extra', message: 'Unexpected column' },
+        { rowNumber: 0, columnName: 'Missing', message: 'Missing column' }
+    ]);
+    assert.equal(table.columns[1].header.tooltip, 'Unexpected column');
+    assert.equal(table.columns[2].header.text, 'Missing');
+    assert.equal(table.columns[2].header.tooltip, 'Missing column');
+    assert.equal(table.items[1].cells[1].tooltip, 'Unexpected column');
+    assert.equal(table.items[1].cells[2].text, '');
+    assert.equal(table.items[1].cells[2].style, undefined);
+});
+
+test('invalid regex is rejected before saving the template', () => {
+    const draft = Draft.create({ name: 'Example', fields: [{ name: 'A', dataType: 'String', regex: '[' }] });
+    assert.match(Draft.validate(draft), /Invalid regular expression/);
+});
+
+test('server validation messages are exposed to the UI without exposing 500 details', async () => {
+    const api = mockApi([{ ok: false, status: 400, body: { error: { message: 'Duplicate column' } } },
+        { ok: false, status: 500, body: { error: { message: 'Internal details' } } }], []);
+    await assert.rejects(api.getTemplates(), error => error.userMessage === 'Duplicate column');
+    await assert.rejects(api.getTemplates(), error => error.userMessage === undefined && /500/.test(error.message));
+});
+
+test('missing columns with prototype names display empty cells', () => {
+    const table = new Table();
+    const result = new ValidationTable(table);
+    result.show([{ A: 'valid' }], [{ rowNumber: 0, columnName: 'constructor', message: 'Missing column' }]);
+    assert.equal(table.columns[1].header.text, 'constructor');
+    assert.equal(table.items[0].cells[1].text, '');
+});

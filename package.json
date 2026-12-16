@@ -11,7 +11,8 @@
   },
   "scripts": {
     "start": "cds-serve",
-    "db:deploy": "cds deploy"
+    "db:deploy": "cds deploy",
+    "test": "node --test"
   },
   "cds": {
     "requires": {

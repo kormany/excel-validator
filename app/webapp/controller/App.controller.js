@@ -48,7 +48,7 @@ sap.ui.define([
                 await operation();
             } catch (error) {
                 console.error(errorMessage, error);
-                MessageToast.show(errorMessage);
+                MessageToast.show(error.userMessage || errorMessage);
             } finally {
                 page.setBusy(false);
             }
@@ -128,6 +128,7 @@ sap.ui.define([
                 return MessageToast.show("You can only upload .xlsx files.");
             }
 
+            if (file.size > 5 * 1024 * 1024) return MessageToast.show("Excel files must not exceed 5 MiB.");
             return this._run(async () => {
                 const content = await readFile(file);
                 await ExcelApi.uploadFile(template.ID, file.name, content);
