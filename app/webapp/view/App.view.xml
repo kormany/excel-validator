@@ -1,0 +1,209 @@
+<mvc:View
+    controllerName="excelvalidator.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:unified="sap.ui.unified"
+    xmlns="sap.m">
+
+    <App>
+        <Page id="mainPage" showHeader="false">
+            <content>
+                <VBox class="sapUiMediumMargin" width="auto">
+
+                    <HBox
+                        width="100%"
+                        alignItems="Center"
+                        justifyContent="SpaceBetween"
+                        class="sapUiSmallMarginBottom">
+
+                        <Title
+                            text="Excel Validator"
+                            level="H1"
+                            titleStyle="H1"/>
+
+                        <VBox alignItems="End">
+                            <Text
+                                text="Created by"
+                                class="creatorLabel"/>
+
+                            <Text text="Spengler Kíra Zoé"/>
+                            <Text text="Kormány István"/>
+                        </VBox>
+                    </HBox>
+
+                    <Title
+                        text="Template Selection"
+                        level="H2"
+                        class="sectionHeading sapUiSmallMarginTop"/>
+
+                    <Toolbar
+                        class="templateToolbar sapUiSmallMarginTop"
+                        height="auto">
+
+                        <VBox class="sapUiSmallMarginTop">
+                            <Label
+                                text="Select a template:"
+                                class="templateToolbarLabelText"/>
+
+                            <Select
+                                id="templateSelect"
+                                width="300px"
+                                change=".onTemplateChange"/>
+                        </VBox>
+
+                        <ToolbarSpacer/>
+
+                        <Button
+                            text="New"
+                            icon="sap-icon://add"
+                            type="Emphasized"
+                            press=".onCreateTemplate"/>
+
+                        <Button
+                            text="Edit"
+                            icon="sap-icon://edit"
+                            press=".onEditTemplate"/>
+
+                        <Button
+                            text="Delete"
+                            icon="sap-icon://delete"
+                            type="Reject"
+                            press=".onDeleteTemplate"/>
+                    </Toolbar>
+
+                    <Title
+                        text="Template Details"
+                        level="H3"
+                        class="sectionTitle sapUiMediumMarginTop"/>
+
+                    <Table
+                        id="fieldsTable"
+                        class="sectionTable"
+                        items="{templateModel>/fields}">
+
+                        <columns>
+                            <Column>
+                                <Text text="Field"/>
+                            </Column>
+                            <Column>
+                                <Text text="Data Type"/>
+                            </Column>
+                            <Column>
+                                <Text text="Required"/>
+                            </Column>
+                            <Column>
+                                <Text text="Regex"/>
+                            </Column>
+                        </columns>
+
+                        <items>
+                            <ColumnListItem>
+                                <cells>
+                                    <Text text="{templateModel>name}"/>
+                                    <Text text="{templateModel>dataType}"/>
+                                    <Text text="{templateModel>required}"/>
+                                    <Text text="{templateModel>regex}"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+
+                    <Title
+                        text="Excel Upload and Validation"
+                        level="H2"
+                        class="sectionHeading sapUiLargeMarginTop"/>
+
+                    <HBox
+                        class="templateToolbar sapUiSmallMarginTop"
+                        alignItems="Center">
+
+                        <unified:FileUploader
+                            id="excelFileUploader"
+                            uploadOnChange="false"
+                            placeholder="Choose an Excel (.xlsx) file..."
+                            width="500px"
+                            class="sapUiSmallMarginTopBottom"/>
+
+                        <Button
+                            text="Upload and Validate"
+                            icon="sap-icon://upload"
+                            type="Emphasized"
+                            press=".onUploadFile"
+                            class="sapUiSmallMarginBegin"/>
+                    </HBox>
+
+                    <Title
+                        text="Uploaded Files for this Template"
+                        level="H3"
+                        class="sectionTitle sapUiMediumMarginTop"/>
+
+                    <List
+                        id="uploadsList"
+                        class="sectionTable"
+                        items="{templateModel>/uploads}"
+                        mode="None">
+
+                        <items>
+                            <CustomListItem>
+                                <HBox
+                                    width="100%"
+                                    alignItems="Center"
+                                    class="uploadRow">
+
+                                    <VBox
+                                        class="uploadFileInfo">
+                                        <Text
+                                            text="{templateModel>fileName}"
+                                            class="sapUiBoldText"/>
+
+                                        <ObjectStatus
+                                            text="{templateModel>status}"
+                                            state="{= ${templateModel>status} === 'VALID' ? 'Success' : 'Error'}"
+                                            icon="{= ${templateModel>status} === 'VALID' ? 'sap-icon://message-success' : 'sap-icon://message-error'}"
+                                            class="sapUiTinyMarginTop"/>
+                                    </VBox>
+
+                                    <HBox
+                                        alignItems="Center"
+                                        class="uploadActions">
+
+                                        <Button
+                                            text="View Data"
+                                            icon="sap-icon://display"
+                                            press=".onSelectUpload"
+                                            class="sapUiTinyMarginEnd"/>
+
+                                        <Button
+                                            icon="sap-icon://delete"
+                                            type="Reject"
+                                            press=".onDeleteUpload"/>
+                                    </HBox>
+                                </HBox>
+                            </CustomListItem>
+                        </items>
+                    </List>
+
+                    <Title
+                        text="Upload a file, then click the 'View Data' button to display the validation details"
+                        level="H3"
+                        class="sectionTitle sapUiMediumMarginTop"/>
+
+                    <Table
+                        id="fileDataTable"
+                        class="sectionTable"
+                        inset="false"
+                        width="100%"
+                        growing="true"
+                        growingScrollToLoad="true">
+
+                        <columns>
+                        </columns>
+
+                        <items>
+                        </items>
+                    </Table>
+
+                </VBox>
+            </content>
+        </Page>
+    </App>
+</mvc:View>

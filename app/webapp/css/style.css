@@ -1,0 +1,77 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+.templateToolbar {
+    background: rgba(173, 216, 230, 0.3) !important;
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: 12px;
+    padding: 5px 20px 10px 10px !important;
+    box-shadow: 0 3px 8px rgba(155, 129, 222, 0.12);
+}
+
+.templateToolbarLabelText {
+    padding: 0 5px 0 0;
+    font-size: 1em !important;
+}
+
+.sectionTitle {
+    padding-left: 5px;
+    font-weight: 600;
+}
+
+.sectionTable {
+    background: var(--sapGroup_ContentBackground);
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow:
+        3px 3px 6px rgba(155, 129, 222, 0.15),
+        -2px -2px 6px rgba(255, 255, 255, 0.7);
+}
+
+.sectionHeading {
+    padding: 8px 0;
+    border-bottom: 2px solid var(--sapHighlightColor);
+    font-weight: 700 !important;
+}
+
+.dialogContent {
+    box-sizing: border-box;
+    padding: 12px;
+}
+
+/* Uploaded Files List */
+.uploadRow {
+    box-sizing: border-box;
+    padding: 8px 12px;
+    gap: 12px;
+}
+
+.uploadFileInfo {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.uploadFileInfo .sapMText {
+    overflow-wrap: anywhere;
+}
+
+.uploadActions {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+.creatorLabel {
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--sapContent_LabelColor);
+    margin-bottom: 2px;
+}
+
+.creatorLabel + .sapMText {
+    font-weight: 600;
+}
