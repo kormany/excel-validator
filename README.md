@@ -66,7 +66,15 @@ Choose the corresponding template, upload a sample and open its data to inspect 
 ## Project structure
 
 ```text
-app/                        OData service definition and SAPUI5 web application
+app/
+  excel-service.cds         OData service definition
+  webapp/
+    controller/             Page coordination and template editor
+    service/ExcelApi.js     HTTP and OData access
+    util/TemplateDraft.js   Template editing data and validation
+    util/ValidationTable.js Paged result rendering and error lookup
+    view/                   XML page and dialog
+    css/                    Application styling
 db/                         CDS data model and initial CSV data
 srv/
   excel-service.js          CAP upload handler and database operations
@@ -78,6 +86,20 @@ samples/                    Example Excel files
 
 The upload handler reads the selected template, parses the first worksheet, validates the rows and stores the upload and its validation errors in the request transaction. The validator operates on plain JavaScript data without accessing CAP or the database.
 
+## Data loading and rendering
+
+Upload lists request metadata only, and the result view requests saved rows without downloading the original Excel binary. Collection requests follow OData continuation links. Validation errors are indexed by row and column once per displayed upload; the result table renders at most 50 rows per page, including their original validation markers. The selected template is retained when refreshing, and the page is busy while a request is running.
+
+## Frontend tests
+
+Run the dependency-free frontend logic tests with:
+
+```sh
+node --test test/frontend.test.cjs
+```
+
+These tests use lightweight UI5 and HTTP substitutes to verify template drafts, API requests, selection state and paged result rendering. They do not replace browser or CAP integration tests.
+
 ## Current limitations
 
-Date and Boolean validation are incomplete, and large spreadsheets may not be handled efficiently. This is a local development/demo application, not a production-ready public service.
+Date and Boolean validation are incomplete. Uploads and parsed rows are still stored as whole files and JSON documents; the browser loads all rows and validation errors for one selected file. Pagination limits rendered controls, not server-side processing or browser memory. Large files and very wide spreadsheets still need explicit resource limits and a row-level storage and paging strategy before production use. This is a local development/demo application, not a production-ready public service.

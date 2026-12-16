@@ -2,33 +2,19 @@
     controllerName="excelvalidator.controller.App"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:unified="sap.ui.unified"
+    xmlns:core="sap.ui.core"
     xmlns="sap.m">
 
     <App>
-        <Page id="mainPage" showHeader="false">
+        <Page id="mainPage" showHeader="false" busyIndicatorDelay="0">
             <content>
                 <VBox class="sapUiMediumMargin" width="auto">
 
-                    <HBox
-                        width="100%"
-                        alignItems="Center"
-                        justifyContent="SpaceBetween"
-                        class="sapUiSmallMarginBottom">
-
-                        <Title
-                            text="Excel Validator"
-                            level="H1"
-                            titleStyle="H1"/>
-
-                        <VBox alignItems="End">
-                            <Text
-                                text="Created by"
-                                class="creatorLabel"/>
-
-                            <Text text="Spengler Kíra Zoé"/>
-                            <Text text="Kormány István"/>
-                        </VBox>
-                    </HBox>
+                    <Title
+                        text="Excel Validator"
+                        level="H1"
+                        titleStyle="H1"
+                        class="sapUiSmallMarginBottom"/>
 
                     <Title
                         text="Template Selection"
@@ -47,7 +33,12 @@
                             <Select
                                 id="templateSelect"
                                 width="300px"
-                                change=".onTemplateChange"/>
+                                forceSelection="false"
+                                selectedKey="{templateModel>/selectedId}"
+                                items="{templateModel>/templates}"
+                                change=".onTemplateChange">
+                                <core:Item key="{templateModel>ID}" text="{templateModel>name}"/>
+                            </Select>
                         </VBox>
 
                         <ToolbarSpacer/>
@@ -119,6 +110,7 @@
                         <unified:FileUploader
                             id="excelFileUploader"
                             uploadOnChange="false"
+                            change=".onFileChange"
                             placeholder="Choose an Excel (.xlsx) file..."
                             width="500px"
                             class="sapUiSmallMarginTopBottom"/>
@@ -191,16 +183,16 @@
                         id="fileDataTable"
                         class="sectionTable"
                         inset="false"
-                        width="100%"
-                        growing="true"
-                        growingScrollToLoad="true">
+                        width="100%"/>
 
-                        <columns>
-                        </columns>
-
-                        <items>
-                        </items>
-                    </Table>
+                    <Toolbar visible="{resultModel>/visible}">
+                        <ToolbarSpacer/>
+                        <Button icon="sap-icon://navigation-left-arrow" tooltip="Previous page"
+                            enabled="{resultModel>/hasPrevious}" press=".onPreviousPage"/>
+                        <Text text="{resultModel>/range}"/>
+                        <Button icon="sap-icon://navigation-right-arrow" tooltip="Next page"
+                            enabled="{resultModel>/hasNext}" press=".onNextPage"/>
+                    </Toolbar>
 
                 </VBox>
             </content>

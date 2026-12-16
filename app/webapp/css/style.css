@@ -65,13 +65,7 @@ html, body {
     margin-left: auto;
 }
 
-.creatorLabel {
-    font-size: 0.75rem;
-    font-style: italic;
-    color: var(--sapContent_LabelColor);
-    margin-bottom: 2px;
-}
-
-.creatorLabel + .sapMText {
-    font-weight: 600;
+.validationError {
+    color: var(--sapNegativeTextColor, #b00) !important;
+    font-weight: bold;
 }

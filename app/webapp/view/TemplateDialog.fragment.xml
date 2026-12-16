@@ -5,7 +5,8 @@
     <Dialog
         id="templateDialog"
         title="Template Editor"
-        contentWidth="800px">
+        contentWidth="800px"
+        busyIndicatorDelay="0">
 
         <content>
             <VBox
